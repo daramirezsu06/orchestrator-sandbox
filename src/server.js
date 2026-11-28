@@ -49,6 +49,7 @@ const activity = Object.freeze({
 
 export function createServer(port) {
   const ROOT = new URL('.', import.meta.url).pathname;
+  const ROOT_PREFIX = ROOT.endsWith('/') ? ROOT : ROOT + '/';
 
   let server;
 
@@ -134,7 +135,7 @@ export function createServer(port) {
       const staticPath = path === '/' ? '/index.html' : path;
       const safeFile = staticPath.slice(1);
       const fullPath = normalize(resolve(ROOT, safeFile));
-      if (!fullPath.startsWith(ROOT)) {
+      if (!fullPath.startsWith(ROOT_PREFIX)) {
         json(res, 404, { error: 'Not found' });
         return;
       }

@@ -12,7 +12,7 @@ export function createModelsService(baseUrl) {
       return request(baseUrl, `/api/models/${id}/versions`);
     },
     fetchModelMetrics(id, _range = '7d') {
-      return request(baseUrl, `/api/models/${id}/metrics`);
+      return request(baseUrl, `/api/models/${id}/metrics?range=${_range}`);
     },
     fetchModelActivity(id) {
       return request(baseUrl, `/api/models/${id}/activity`);
