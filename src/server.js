@@ -1,5 +1,6 @@
 import http from 'node:http';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
+import { normalize, resolve } from 'node:path';
 
 const models = [
   { id: 1, name: 'GPT-4', owner: 'OpenAI', status: 'Active', type: 'LLM', created_at: '2024-01-15T10:00:00Z', updated_at: '2024-06-01T10:00:00Z' },
@@ -47,6 +48,8 @@ const activity = {
 };
 
 export function createServer(port) {
+  const ROOT = new URL('.', import.meta.url).pathname;
+
   let server;
 
   function findModel(id) {
@@ -63,8 +66,10 @@ export function createServer(port) {
     const path = url.pathname;
 
     if (req.method === 'GET' && path === '/api/models') {
-      const page = Math.max(1, parseInt(url.searchParams.get('page') || '1', 10));
-      const pageSize = Math.min(100, Math.max(1, parseInt(url.searchParams.get('page_size') || '10', 10)));
+      const rawPage = url.searchParams.get('page');
+      const rawSize = url.searchParams.get('page_size');
+      const page = /^\d+$/.test(rawPage) ? Math.max(1, Number(rawPage)) : 1;
+      const pageSize = /^\d+$/.test(rawSize) ? Math.min(100, Math.max(1, Number(rawSize))) : 10;
       const search = url.searchParams.get('search')?.toLowerCase();
       const status = url.searchParams.get('status');
       const type = url.searchParams.get('type');
@@ -128,7 +133,14 @@ export function createServer(port) {
     if (req.method === 'GET') {
       const staticPath = path === '/' ? '/index.html' : path;
       const safeFile = staticPath.slice(1);
-      if (safeFile.includes('..') || safeFile.includes('~') || safeFile.startsWith('/')) {
+      const fullPath = normalize(resolve(ROOT, safeFile));
+      if (!fullPath.startsWith(ROOT)) {
+        json(res, 404, { error: 'Not found' });
+        return;
+      }
+      try {
+        statSync(fullPath);
+      } catch {
         json(res, 404, { error: 'Not found' });
         return;
       }
@@ -136,7 +148,7 @@ export function createServer(port) {
       const ext = safeFile.split('.').pop();
       const mime = mimes[ext] || 'application/octet-stream';
       try {
-        const content = readFileSync('src/' + safeFile);
+        const content = readFileSync(fullPath);
         res.writeHead(200, { 'content-type': mime });
         res.end(content);
         return;

@@ -12,7 +12,8 @@ export function createModelsService(baseUrl) {
       return request(baseUrl, `/api/models/${id}/versions`);
     },
     fetchModelMetrics(id, range = '7d') {
-      return request(baseUrl, `/api/models/${id}/metrics?range=${range}`);
+      const params = new URLSearchParams({ range });
+      return request(baseUrl, `/api/models/${id}/metrics?${params}`);
     },
     fetchModelActivity(id) {
       return request(baseUrl, `/api/models/${id}/activity`);

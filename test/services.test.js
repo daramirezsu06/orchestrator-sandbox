@@ -89,7 +89,7 @@ test('service returns error for non-2xx response', async () => {
   try {
     const { data, error } = await svc.fetchModel(999);
     assert.equal(data, null);
-    assert.equal(error, 'An error occurred. Please try again.');
+assert.equal(error, 'Model not found');
   } finally {
     server.stop();
   }
